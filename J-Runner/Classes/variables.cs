@@ -84,13 +84,13 @@ namespace JRunner
             W10_11
         }
 
-        public static string version = "3.4.0 r8";
-        public static string build = "3408." + DateTime.ParseExact(Properties.Resources.Build.Trim(), "MM-dd-yyyy HH:mm:ss", null).ToString("yyMMdd.HHmm");
-        public const string staticversion = "3.4.0.8";
+        public static string version = "3.5.0 Beta";
+        public static string build = "3500." + DateTime.ParseExact(Properties.Resources.Build.Trim(), "MM-dd-yyyy HH:mm:ss", null).ToString("yyMMdd.HHmm");
+        public const string staticversion = "3.5.0.0";
         public static int jrVersion = 3;
-        public static int jrRelease = 4;
+        public static int jrRelease = 5;
         public static int jrModpack = 0;
-        public static int jrFixpack = 8;
+        public static int jrFixpack = 0;
         public static Windows currentOS = Windows.Unknown;
         public static bool isWinXP = false;
         public static bool isscanningip = false;
