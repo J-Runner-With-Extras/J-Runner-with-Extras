@@ -91,6 +91,8 @@ namespace JRunner
         public static int jrRelease = 5;
         public static int jrModpack = 0;
         public static int jrFixpack = 0;
+        public static Version jrVersionStruct = new Version(jrVersion, jrRelease, jrModpack, jrFixpack);
+
         public static Windows currentOS = Windows.Unknown;
         public static bool isWinXP = false;
         public static bool isscanningip = false;

@@ -27,6 +27,8 @@ namespace JRunner
         private static int serverModpack = 0;
         private static int serverFixpack = 0;
 
+        private static Version serverVersionStruct = new Version(0, 0, 0, 0);
+
         public static bool deleteFolders = false;
         public static bool noUpdateChk = false;
         public static bool runFullUpdate = false;
@@ -87,6 +89,8 @@ namespace JRunner
                     serverModpack = int.Parse(releaseTagStringArr[2]);
                     serverFixpack = int.Parse(releaseTagStringArr[3]);
                 }
+
+                serverVersionStruct = new Version(serverVersion, serverRelease, serverModpack, serverFixpack);
             }
             catch (Exception ex)
             {
@@ -107,10 +111,7 @@ namespace JRunner
                 {
                     startFull();
                 }
-                else if ( variables.jrVersion >= serverVersion &&
-                          variables.jrRelease >= serverRelease &&
-                          variables.jrModpack >= serverModpack &&
-                          variables.jrFixpack >= serverFixpack ) // Up to Date
+                else if ( variables.jrVersionStruct >= serverVersionStruct ) // Up to Date
                 {
                     upToDate = true;
                     MainForm.mainForm.startMainForm(true);
