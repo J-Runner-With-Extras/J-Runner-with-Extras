@@ -46,6 +46,15 @@ namespace JRunner.Nand
                 text[1] = n.maxDashVersion.ToString();
                 text[2] = n.csequence.ToString();
 
+                if (n.Allow == null || n.Allow.Length == 0)
+                {
+                    text[3] = "None";
+                }
+                else
+                {
+                    text[3] = string.Join(", ", n.Allow);
+                }
+
                 ListViewItem lvi = new ListViewItem(text, cbListView.Groups[group]);
                 litems.Add(lvi);
                 cbListView.Items.Add(lvi);
