@@ -886,6 +886,12 @@ namespace JRunner.Classes
                 }
             }
 
+            if ( (boardtype == "xenon" || boardtype == "xenon64") && variables.xedkNotXenon == true)
+            {
+                // Build an image using the XeDK console type supported by the 
+                boardtype = "xedk";
+            }
+
             arguments = "-t " + _ttype;
 
             if ((_ttype == variables.hacktypes.glitch2 || _ttype == variables.hacktypes.glitch2m) && _rgh3)

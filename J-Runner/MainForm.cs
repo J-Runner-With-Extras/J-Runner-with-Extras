@@ -4673,6 +4673,19 @@ namespace JRunner
             {
                 new Thread(trykeys).Start();
             }
+            else if (e.KeyCode == Keys.F10)
+            {
+                if (!variables.xedkNotXenon)
+                {
+                    variables.xedkNotXenon = true;
+                    Console.WriteLine("XeDK instead of Xenon on");
+                }
+                else
+                {
+                    variables.xedkNotXenon = false;
+                    Console.WriteLine("XeDK instead of Xenon off");
+                }
+            }
             else if (e.KeyCode == Keys.F11)
             {
             }
