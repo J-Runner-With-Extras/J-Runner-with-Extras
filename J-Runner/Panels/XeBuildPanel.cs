@@ -11,14 +11,26 @@ namespace JRunner.Panels
     public partial class XeBuildPanel : UserControl
     {
         List<CB> cbList;
-        List<string> patches = new List<string>(new string[9]);
+
+        // slots in the patch list for WB/WB4G and ELPIS
+        // need to bump if the checklist is increased in size
+        private const int WbPatchIndex = 9;     // -r WB/WB4G/CB version (shared with comboCB)
+        private const int ElpisPatchIndex = 10;  // -r ELPIS (must stay the last slot; sizes the list)
+
+        List<string> patches = new List<string>(new string[ElpisPatchIndex + 1]);
+        
+        // Checklist Patches:
         // -a nofcrt
         // -a noSShdd
         // -a nointmu
         // -a nohdd
         // -a nohdmiwait
         // -a nolan
-        // -r WB/WB4G/13182
+        // -a hddbootanim
+        // -a custom
+
+        // Other patches:
+        // -r WB/WB4G (CB_B 13182)
         // -r ELPIS
 
         public XeBuildPanel()
@@ -686,7 +698,7 @@ namespace JRunner.Panels
         private void chkListBoxPatches_SelectedIndexChanged(object sender, EventArgs e)
         {
             int selected = chkListBoxPatches.SelectedIndex;
-            if (selected >= 0 && selected <= 5)
+            if (selected >= 0 && selected <= 7)
             {
                 if (chkListBoxPatches.GetItemChecked(selected))
                 {
@@ -697,6 +709,8 @@ namespace JRunner.Panels
                     else if (selected == 3) patches[selected + 1] = "-a nohdd";
                     else if (selected == 4) patches[selected + 1] = "-a nohdmiwait";
                     else if (selected == 5) patches[selected + 1] = "-a nolan";
+                    else if (selected == 6) patches[selected + 1] = "-a hddbootanim";
+                    else if (selected == 7) patches[selected + 1] = "-a custom";
                 }
                 else
                 {
@@ -940,17 +954,17 @@ namespace JRunner.Panels
 
         private void updateWB()
         {
-            if (chkWB.Checked) patches[7] = "-r WB";
-            else if (chkWB4G.Checked) patches[7] = "-r WB4G";
-            else patches[7] = "";
+            if (chkWB.Checked) patches[WbPatchIndex] = "-r WB";
+            else if (chkWB4G.Checked) patches[WbPatchIndex] = "-r WB4G";
+            else patches[WbPatchIndex] = "";
 
             updateCommand();
         }
 
         private void updateElpis()
         {
-            if (chkElpis.Checked) patches[8] = "-r ELPIS";
-            else patches[8] = "";
+            if (chkElpis.Checked) patches[ElpisPatchIndex] = "-r ELPIS";
+            else patches[ElpisPatchIndex] = "";
 
             updateCommand();
         }
@@ -1335,19 +1349,6 @@ namespace JRunner.Panels
 
             string ini = (variables.launchpath + @"\" + variables.dashversion + @"\_" + variables.ttyp + ".ini");
 
-            // xeBuild does not officially support creating images for 64mb xenon, zephyr, or falcon
-            // in retail/glitch/glitch2/devGL modes. HOWEVER, it does support devkit images, so if the
-            // selected hack type is DevGL, we can create and patch a devkit image with pre and post
-            // xeBuild patching steps
-            if( (variables.ctype.ID == 7 || variables.ctype.ID == 13 || variables.ctype.ID == 14) &&
-                 variables.ttyp != variables.hacktypes.devgl )
-            {
-                if (MessageBox.Show("XeBuild does not support building 64MB images for Xenon, Zephyr, or Falcon.\n\nContinuing will cause a 16MB image to be built.\n\nDo you want to continue?", "Steep Hill Ahead", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.No)
-                {
-                    return;
-                }
-            }
-
             if (!custom)
             {
                 if (string.IsNullOrWhiteSpace(variables.filename1))
@@ -1400,7 +1401,7 @@ namespace JRunner.Panels
                 string[] filesa = { "kv.bin", "smc.bin", "smc_config.bin" };
                 foreach (string file in filesa)
                 {
-                    if (file == "smc.bin" && (chkCleanSMC.Checked || chkCR4.Checked || chkSMCP.Checked || rbtnJtag.Checked)) // Options that put in an SMC
+                    if (file == "smc.bin" && (chkCleanSMC.Checked || chkCR4.Checked || chkSMCP.Checked || rbtnJtag.Checked || chkRgh3.Checked)) // Options that put in an SMC
                     {
                         // Skip because we put our own SMC in
                     }
@@ -1735,7 +1736,7 @@ namespace JRunner.Panels
         {
             if (erase)
             {
-                patches[7] = "";
+                patches[WbPatchIndex] = "";
                 return;
             }
             if (wait) Thread.Sleep(100);
@@ -1808,8 +1809,8 @@ namespace JRunner.Panels
             if (comboCB.Items.Count > 0)
             {
                 CB c = (CB)comboCB.SelectedItem;
-                if (c.Patch) patches[7] = "-r " + c.Version;
-                else patches[7] = "";
+                if (c.Patch) patches[WbPatchIndex] = "-r " + c.Version;
+                else patches[WbPatchIndex] = "";
                 updateCommand();
             }
         }

@@ -347,8 +347,21 @@ namespace JRunner.Nand
                 SMC = null;
 
                 #region keyvault
+
+                byte[] kv_start = new byte[4], kv_len = new byte[4];
+                int kv_start_int = 0, kv_len_int = 0;
+
+                Buffer.BlockCopy(image, 0x60, kv_len, 0, 4);
+                Buffer.BlockCopy(image, 0x6c, kv_start, 0, 4);
+
+                kv_start_int = Oper.ByteArrayToInt(kv_start);
+                kv_len_int = Oper.ByteArrayToInt(kv_len);
+
+                if (kv_start_int == 0) { kv_start_int = 0x4000; }
+                if (kv_len_int == 0) { kv_len_int = 0x4000; }
+
                 Keyvault = new byte[0x4000];
-                Buffer.BlockCopy(image, 0x4000, Keyvault, 0, 0x4000);
+                Buffer.BlockCopy(image, kv_start_int, Keyvault, 0, kv_len_int);
                 _rawkv = Keyvault;
                 if (variables.extractfiles) Oper.savefile(Keyvault, "output\\KV_en.bin");
                 Keyvault = null;
@@ -1412,11 +1425,18 @@ namespace JRunner.Nand
 
         public byte[] ExtractFileSystemFile(string file)
         {
-            IDictionary<string, byte[]> files = ExtractFileSystemFiles(new string[] { file });
-            byte[] result;
-            return files.TryGetValue(file, out result) ? result : null;
+            try
+            {
+                IDictionary<string, byte[]> files = ExtractFileSystemFiles(new string[] { file });
+                byte[] result;
+                return files.TryGetValue(file, out result) ? result : null;
+            }
+            catch(Exception ex)
+            {
+                if (variables.debugMode) Console.WriteLine(ex.ToString());
+                return null;
+            }
         }
-
         // Preserve the original public method name for existing callers.
         public byte[] exctractFSfile(string file)
         {
@@ -3521,127 +3541,6 @@ namespace JRunner.Nand
 
             Console.WriteLine("Successfully injected XeLL");
         }
-
-        /// <summary>
-        /// Fixes the various bugs that XeBuild has when generating images for XSB consoles
-        /// - For Falcon and Jasper XSB, the patch slot size is set to 0x00000000 rather than the
-        /// expected 0x00010000. This causes the 2BL and 4BL to panic.
-        /// - For Xenon, the KV offset is not set causing XeLL to be unable to show the DVD key, console serial, etc.
-        /// </summary>
-        /// <param name="flashFilePath">Flash image to be patched, result will be written back to the same file</param>
-        public static void fixBuggyXeBuildImage(string flashFilePath)
-        {
-            byte[] flashData = { };
-
-            // Logical page size is always 0x200
-            // and the physical page size (for ECC images) is always 0x210
-            int pagesz = 0x200;
-            int pagesz_phys = 0x210;
-
-            int blockType = 0;
-            bool flashHasEcc = false;
-
-            Console.WriteLine("Patching image to resolve xeBuild bugs...");
-
-            // Read in the flash image
-            try
-            {
-                flashData = File.ReadAllBytes(flashFilePath);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Image patch error: couldn't read input flash image");
-                if (variables.debugMode) Console.WriteLine(ex.ToString());
-                return;
-            }
-
-            // Determine whether this image has ECC
-            if (flashData.Length == 17301504 || flashData.Length == 69206016)
-            {
-                flashHasEcc = true;
-            }
-            else if (flashData.Length == 50331648)
-            {
-                // Flash data doesn't have ECC, pagesz_phys = pagesz
-                flashHasEcc = false;
-                pagesz_phys = pagesz;
-            }
-            else
-            {
-                Console.WriteLine("Image patch error: invalid image size");
-                return;
-            }
-
-            // If the flash has ECC data, determine the block type so ECC data can be recalculated
-            if (flashHasEcc)
-            {
-                byte[] sparedata = flashData.Skip(0x4400).Take(0x10).ToArray();
-
-                // Block Types
-                // 0 = Small block NAND (XSB)
-                // 1 = Small block NAND on BB controller (PSB/KSB)
-                // 2 = Big block NAND on BB controller (PSB/KSB)
-                blockType = identifylayout(sparedata);
-            }
-
-            
-            // The patch slot size that we need to fix for Falcon images is always
-            // in the first NAND page, so we can just take the first page of bytes
-            byte[] nandPatchPages = flashData.Take(pagesz_phys).ToArray();
-
-            if (flashHasEcc)
-            {
-                // remove the ECC so we can copy our patch data to the logical addresses
-                nandPatchPages = unecc(nandPatchPages);
-            }
-
-            // If the patch slot size is unset, set the patch slot size to 0x00010000
-            // which is the size for all common image types
-            if( 0 == BitConverter.ToInt32(nandPatchPages.Skip(0x70).Take(0x4).ToArray(),0) )
-            {
-                Console.WriteLine("Fixing patch slot size set to zero...");
-
-                nandPatchPages[0x70] = 0x00;
-                nandPatchPages[0x71] = 0x01;
-                nandPatchPages[0x72] = 0x00;
-                nandPatchPages[0x73] = 0x00;
-            }
-
-
-            // If the KV size is unset, set the KV size to 0x00004000 (this is assuming a retail KV)
-            if (0 == BitConverter.ToInt32(nandPatchPages.Skip(0x60).Take(0x4).ToArray(), 0))
-            {
-                Console.WriteLine("Fixing KV size set to zero...");
-
-                nandPatchPages[0x60] = 0x00;
-                nandPatchPages[0x61] = 0x00;
-                nandPatchPages[0x62] = 0x40;
-                nandPatchPages[0x63] = 0x00;
-            }
-
-            // Re-add ECC data and copy it over to the flash data buffer
-            if (flashHasEcc)
-            {
-                nandPatchPages = addecc_v2(nandPatchPages, true, 0, blockType);
-            }
-            Buffer.BlockCopy(nandPatchPages, 0, flashData, 0, nandPatchPages.Length);
-
-            try
-            {
-                // So we've updated the flashData, write it back to disk!
-                File.WriteAllBytes(flashFilePath, flashData);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Image patch error: couldn't write output flash image");
-                if (variables.debugMode) Console.WriteLine(ex.ToString());
-                return;
-            }
-
-            Console.WriteLine("Successfully patched image!");
-            Console.WriteLine("");
-        }
-
 
         /// <summary>
         /// Zero-pairs the SB of a devkit image, the final step in generating a 64mb DevGL image

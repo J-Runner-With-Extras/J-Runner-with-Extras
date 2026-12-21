@@ -2737,19 +2737,6 @@ namespace JRunner
                         xPanel.setNoFcrtChecked(false);
                     }
 
-                    // Copy SMC - only needed for RGH3
-                    if ((hack == "Glitch2" || hack == "Glitch2m") && smc == "RGH3")
-                    {
-                        if (con.Contains("Winchester")) File.Copy(variables.xepath + "WINCHESTER_CLEAN.bin", variables.xepath + "SMC.bin", true);
-                        else if (con.Contains("Corona")) File.Copy(variables.xepath + "CORONA_CLEAN.bin", variables.xepath + "SMC.bin", true);
-                        else if (con.Contains("Trinity")) File.Copy(variables.xepath + "TRINITY_CLEAN.bin", variables.xepath + "SMC.bin", true);
-                        else if (con.Contains("Jasper")) File.Copy(variables.xepath + "JASPER_CLEAN.bin", variables.xepath + "SMC.bin", true);
-                        else if (con.Contains("Falcon")) File.Copy(variables.xepath + "FALCON_CLEAN.bin", variables.xepath + "SMC.bin", true);
-                        else if (con.Contains("Zephyr")) File.Copy(variables.xepath + "ZEPHYR_CLEAN.bin", variables.xepath + "SMC.bin", true); // Just in case we ever re-use this code
-                        else if (con.Contains("Xenon")) File.Copy(variables.xepath + "XENON_CLEAN.bin", variables.xepath + "SMC.bin", true); // Just in case we ever re-use this code
-                        Console.WriteLine("Copied SMC.bin");
-                    }
-
                     // Copy SMC Config
                     if (smcConfPath == "donor")
                     {
@@ -3243,19 +3230,6 @@ namespace JRunner
 
             if (variables.ctype.ID == -1) variables.ctype = callConsoleSelect(ConsoleSelect.Selected.All);
             if (variables.ctype.ID == -1) return;
-
-            // xeBuild does not officially support creating images for 64mb xenon, zephyr, or falcon
-            // in retail/glitch/glitch2/devGL modes. HOWEVER, it does support devkit images, so if the
-            // selected hack type is DevGL, we can create and patch a devkit image with pre and post
-            // xeBuild patching steps
-            if ( (variables.ctype.ID == 7 || variables.ctype.ID == 13 || variables.ctype.ID == 14) &&
-                 variables.ttyp != variables.hacktypes.devgl )
-            {
-                if (MessageBox.Show("XeBuild does not support building 64MB images for Xenon, Zephyr, or Falcon.\n\nContinuing will cause a 16MB image to be built.\n\nDo you want to continue?", "Steep Hill Ahead", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.No)
-                {
-                    return;
-                }
-            }
 
             if (Application.OpenForms.OfType<CreateDonorNand>().Any())
             {
@@ -4701,15 +4675,15 @@ namespace JRunner
             }
             else if (e.KeyCode == Keys.F10)
             {
-                if (!variables.devkitnotdevgl)
+                if (!variables.xedkNotXenon)
                 {
-                    variables.devkitnotdevgl = true;
-                    Console.WriteLine("Devkit instead of DevGL On");
+                    variables.xedkNotXenon = true;
+                    Console.WriteLine("XeDK instead of Xenon on");
                 }
                 else
                 {
-                    variables.devkitnotdevgl = false;
-                    Console.WriteLine("Devkit instead of DevGL Off");
+                    variables.xedkNotXenon = false;
+                    Console.WriteLine("XeDK instead of Xenon off");
                 }
             }
             else if (e.KeyCode == Keys.F11)

@@ -137,7 +137,7 @@ namespace JRunner
             }
         }
         public static bool generate = false;
-        public static bool checkfiles = true, deletefiles = false, extractfiles = false, devkitnotdevgl = false;
+        public static bool checkfiles = true, deletefiles = false, extractfiles = false, xedkNotXenon = false;
         public static string preferredDash = latest_dashboard.ToString();
         public static bool DashlaunchE = false;
         public static bool LPTtiming = false;
@@ -198,14 +198,14 @@ namespace JRunner
             new consoles(4, "jasper", "jasper", "Jasper 16MB", 16, Nandsize.S16, 1),
             new consoles(5, "jaspersb", "jasper", "Jasper XSB", 16, Nandsize.S16, 0),
             new consoles(6, "jasperbb", "jasper", "Jasper BB", 64, Nandsize.S64, 2),
-            new consoles(7, "xenon", "xenon", "Xenon 64MB", 64, Nandsize.S64, 0),
+            new consoles(7, "xenon64", "xenon", "Xenon 64MB", 64, Nandsize.S64, 0),
             new consoles(8, "xenon", "xenon", "Xenon 16MB", 16, Nandsize.S16, 0),
             new consoles(9, "coronabb", "corona", "Corona BB", 64, Nandsize.S64, 2),
             new consoles(10, "corona", "corona", "Corona 16MB", 16, Nandsize.S16, 1),
             new consoles(11, "corona4g", "corona", "Corona 4GB", 0, Nandsize.S0, -1),
             new consoles(12, "trinitybb", "trinity", "Trinity BB", 64, Nandsize.S64, 2),
-            new consoles(13, "zephyr", "zephyr", "Zephyr 64MB", 64, Nandsize.S64, 0),
-            new consoles(14, "falcon", "falcon", "Falcon 64MB", 64, Nandsize.S64, 0),
+            new consoles(13, "zephyr64", "zephyr", "Zephyr 64MB", 64, Nandsize.S64, 0),
+            new consoles(14, "falcon64", "falcon", "Falcon 64MB", 64, Nandsize.S64, 0),
             new consoles(15, "winchester", "winchester", "Winchester 16MB", 64, Nandsize.S16, 1),
             new consoles(16, "winchester4g", "winchester", "Winchester 4GB", 64, Nandsize.S0, -1),
             new consoles(17, "winchesterbb", "winchester", "Winchester BB", 64, Nandsize.S64, 2),

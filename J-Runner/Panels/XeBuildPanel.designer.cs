@@ -60,6 +60,8 @@
             this.rbtnGlitch = new System.Windows.Forms.RadioButton();
             this.tabPatches = new System.Windows.Forms.TabPage();
             this.groupBox2 = new System.Windows.Forms.GroupBox();
+            this.chkZeusKronos = new System.Windows.Forms.CheckBox();
+            this.chkElpis = new System.Windows.Forms.CheckBox();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.chkXLBoth = new System.Windows.Forms.CheckBox();
             this.chkXLHdd = new System.Windows.Forms.CheckBox();
@@ -101,8 +103,6 @@
             this.chkNoWrite = new System.Windows.Forms.CheckBox();
             this.btnXEUpdate = new System.Windows.Forms.Button();
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
-            this.chkElpis = new System.Windows.Forms.CheckBox();
-            this.chkZeusKronos = new System.Windows.Forms.CheckBox();
             this.groupBox7.SuspendLayout();
             this.MainTabs.SuspendLayout();
             this.tabXeBuild.SuspendLayout();
@@ -497,21 +497,48 @@
             // 
             this.groupBox2.Controls.Add(this.chkZeusKronos);
             this.groupBox2.Controls.Add(this.chkElpis);
-            this.groupBox2.Location = new System.Drawing.Point(210, 3);
+            this.groupBox2.Location = new System.Drawing.Point(221, 3);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(104, 61);
+            this.groupBox2.Size = new System.Drawing.Size(96, 61);
             this.groupBox2.TabIndex = 8;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "GPU Patches";
+            // 
+            // chkZeusKronos
+            // 
+            this.chkZeusKronos.AutoSize = true;
+            this.chkZeusKronos.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.chkZeusKronos.Location = new System.Drawing.Point(6, 37);
+            this.chkZeusKronos.Name = "chkZeusKronos";
+            this.chkZeusKronos.Size = new System.Drawing.Size(88, 17);
+            this.chkZeusKronos.TabIndex = 102;
+            this.chkZeusKronos.Text = "Zeus/Kronos";
+            this.toolTip1.SetToolTip(this.chkZeusKronos, "Use Jasper CB_B for Xenon, Zephyr, or Falcon consoles that have a Zeus or Kronos " +
+        "GPU installed");
+            this.chkZeusKronos.UseVisualStyleBackColor = true;
+            this.chkZeusKronos.CheckedChanged += new System.EventHandler(this.chkZeusKronos_CheckedChanged);
+            // 
+            // chkElpis
+            // 
+            this.chkElpis.AutoSize = true;
+            this.chkElpis.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.chkElpis.Location = new System.Drawing.Point(6, 18);
+            this.chkElpis.Name = "chkElpis";
+            this.chkElpis.Size = new System.Drawing.Size(79, 17);
+            this.chkElpis.TabIndex = 101;
+            this.chkElpis.Text = "Elpis/Rhea";
+            this.toolTip1.SetToolTip(this.chkElpis, "Use 7378 CB_B for consoles with Elpis or Rhea GPUs");
+            this.chkElpis.UseVisualStyleBackColor = true;
+            this.chkElpis.CheckedChanged += new System.EventHandler(this.chkElpis_CheckedChanged);
             // 
             // groupBox1
             // 
             this.groupBox1.Controls.Add(this.chkXLBoth);
             this.groupBox1.Controls.Add(this.chkXLHdd);
             this.groupBox1.Controls.Add(this.chkXLUsb);
-            this.groupBox1.Location = new System.Drawing.Point(97, 3);
+            this.groupBox1.Location = new System.Drawing.Point(122, 3);
             this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Size = new System.Drawing.Size(107, 80);
+            this.groupBox1.Size = new System.Drawing.Size(93, 80);
             this.groupBox1.TabIndex = 6;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Drive Patches";
@@ -520,7 +547,7 @@
             // 
             this.chkXLBoth.AutoSize = true;
             this.chkXLBoth.Enabled = false;
-            this.chkXLBoth.Location = new System.Drawing.Point(24, 56);
+            this.chkXLBoth.Location = new System.Drawing.Point(6, 57);
             this.chkXLBoth.Name = "chkXLBoth";
             this.chkXLBoth.Size = new System.Drawing.Size(64, 17);
             this.chkXLBoth.TabIndex = 2;
@@ -534,7 +561,7 @@
             // 
             this.chkXLHdd.AutoSize = true;
             this.chkXLHdd.Enabled = false;
-            this.chkXLHdd.Location = new System.Drawing.Point(24, 37);
+            this.chkXLHdd.Location = new System.Drawing.Point(6, 37);
             this.chkXLHdd.Name = "chkXLHdd";
             this.chkXLHdd.Size = new System.Drawing.Size(66, 17);
             this.chkXLHdd.TabIndex = 1;
@@ -547,7 +574,7 @@
             // 
             this.chkXLUsb.AutoSize = true;
             this.chkXLUsb.Enabled = false;
-            this.chkXLUsb.Location = new System.Drawing.Point(24, 18);
+            this.chkXLUsb.Location = new System.Drawing.Point(6, 18);
             this.chkXLUsb.Name = "chkXLUsb";
             this.chkXLUsb.Size = new System.Drawing.Size(64, 17);
             this.chkXLUsb.TabIndex = 0;
@@ -560,7 +587,7 @@
             // 
             this.chkWB4G.AutoSize = true;
             this.chkWB4G.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.chkWB4G.Location = new System.Drawing.Point(97, 89);
+            this.chkWB4G.Location = new System.Drawing.Point(128, 89);
             this.chkWB4G.Name = "chkWB4G";
             this.chkWB4G.Size = new System.Drawing.Size(114, 17);
             this.chkWB4G.TabIndex = 7;
@@ -581,10 +608,12 @@
             "nointmu",
             "nohdd",
             "nohdmiwait",
-            "nolan"});
+            "nolan",
+            "hddbootanim",
+            "custom"});
             this.chkListBoxPatches.Location = new System.Drawing.Point(8, 9);
             this.chkListBoxPatches.Name = "chkListBoxPatches";
-            this.chkListBoxPatches.Size = new System.Drawing.Size(83, 94);
+            this.chkListBoxPatches.Size = new System.Drawing.Size(108, 94);
             this.chkListBoxPatches.TabIndex = 5;
             this.toolTip1.SetToolTip(this.chkListBoxPatches, "XeBuild Patches which can be selected");
             this.chkListBoxPatches.SelectedIndexChanged += new System.EventHandler(this.chkListBoxPatches_SelectedIndexChanged);
@@ -971,33 +1000,6 @@
             this.btnXEUpdate.Text = "Update";
             this.btnXEUpdate.UseVisualStyleBackColor = true;
             this.btnXEUpdate.Click += new System.EventHandler(this.btnXEUpdate_Click);
-            // 
-            // chkElpis
-            // 
-            this.chkElpis.AutoSize = true;
-            this.chkElpis.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.chkElpis.Location = new System.Drawing.Point(6, 18);
-            this.chkElpis.Name = "chkElpis";
-            this.chkElpis.Size = new System.Drawing.Size(79, 17);
-            this.chkElpis.TabIndex = 101;
-            this.chkElpis.Text = "Elpis/Rhea";
-            this.toolTip1.SetToolTip(this.chkElpis, "Use 7378 CB_B for consoles with Elpis or Rhea GPUs");
-            this.chkElpis.UseVisualStyleBackColor = true;
-            this.chkElpis.CheckedChanged += new System.EventHandler(this.chkElpis_CheckedChanged);
-            // 
-            // chkZeusKronos
-            // 
-            this.chkZeusKronos.AutoSize = true;
-            this.chkZeusKronos.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.chkZeusKronos.Location = new System.Drawing.Point(6, 37);
-            this.chkZeusKronos.Name = "chkZeusKronos";
-            this.chkZeusKronos.Size = new System.Drawing.Size(88, 17);
-            this.chkZeusKronos.TabIndex = 102;
-            this.chkZeusKronos.Text = "Zeus/Kronos";
-            this.toolTip1.SetToolTip(this.chkZeusKronos, "Use Jasper CB_B for Xenon, Zephyr, or Falcon consoles that have a Zeus or Kronos " +
-        "GPU installed");
-            this.chkZeusKronos.UseVisualStyleBackColor = true;
-            this.chkZeusKronos.CheckedChanged += new System.EventHandler(this.chkZeusKronos_CheckedChanged);
             // 
             // XeBuildPanel
             // 
