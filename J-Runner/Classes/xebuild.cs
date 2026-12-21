@@ -23,7 +23,6 @@ namespace JRunner.Classes
             wrongcpukey
         }
 
-        private bool success = false;
         private string _cpukey;
         private variables.hacktypes _ttype;
         private string _dash;
@@ -864,7 +863,6 @@ namespace JRunner.Classes
 
         public void build()
         {
-            success = false;
             System.Diagnostics.Process pProcess = new System.Diagnostics.Process();
             pProcess.StartInfo.FileName = variables.rootfolder + @"\xeBuild\xeBuild.exe";
             string arguments = "";
@@ -1006,7 +1004,6 @@ namespace JRunner.Classes
                     {
                         Console.WriteLine(e.Data);
                         if (e.Data != null && e.Data.Contains("image built")) {
-                            success = true;
                             variables.xefinished = true;
                         }
                     }
@@ -1029,7 +1026,6 @@ namespace JRunner.Classes
 
         public void build(string arguments) // This takes the input from the custom command, don't apply arguments
         {
-            success = false;
             System.Diagnostics.Process pProcess = new System.Diagnostics.Process();
             pProcess.StartInfo.FileName = variables.rootfolder + @"\xeBuild\xeBuild.exe";
 
@@ -1071,7 +1067,6 @@ namespace JRunner.Classes
                         Console.WriteLine(e.Data);
                         if (e.Data != null && e.Data.Contains("image built"))
                         {
-                            success = true;
                             variables.xefinished = true;
                         }
                     }
@@ -1128,7 +1123,6 @@ namespace JRunner.Classes
 
         public void update()
         {
-            success = false;
             System.Diagnostics.Process pProcess = new System.Diagnostics.Process();
             pProcess.StartInfo.FileName = variables.rootfolder + @"\xeBuild\xeBuild.exe";
             string arguments = "update ";
@@ -1174,7 +1168,6 @@ namespace JRunner.Classes
                         Console.WriteLine(e.Data);
                         if (e.Data != null && e.Data.Contains("image built"))
                         {
-                            success = true;
                             variables.xefinished = true;
                         }
                     }
