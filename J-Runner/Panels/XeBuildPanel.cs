@@ -11,14 +11,26 @@ namespace JRunner.Panels
     public partial class XeBuildPanel : UserControl
     {
         List<CB> cbList;
-        List<string> patches = new List<string>(new string[9]);
+
+        // slots in the patch list for WB/WB4G and ELPIS
+        // need to bump if the checklist is increased in size
+        private const int WbPatchIndex = 9;     // -r WB/WB4G/CB version (shared with comboCB)
+        private const int ElpisPatchIndex = 10;  // -r ELPIS (must stay the last slot; sizes the list)
+
+        List<string> patches = new List<string>(new string[ElpisPatchIndex + 1]);
+        
+        // Checklist Patches:
         // -a nofcrt
         // -a noSShdd
         // -a nointmu
         // -a nohdd
         // -a nohdmiwait
         // -a nolan
-        // -r WB/WB4G/13182
+        // -a hddbootanim
+        // -a custom
+
+        // Other patches:
+        // -r WB/WB4G (CB_B 13182)
         // -r ELPIS
 
         public XeBuildPanel()
@@ -686,7 +698,7 @@ namespace JRunner.Panels
         private void chkListBoxPatches_SelectedIndexChanged(object sender, EventArgs e)
         {
             int selected = chkListBoxPatches.SelectedIndex;
-            if (selected >= 0 && selected <= 5)
+            if (selected >= 0 && selected <= 7)
             {
                 if (chkListBoxPatches.GetItemChecked(selected))
                 {
@@ -697,6 +709,8 @@ namespace JRunner.Panels
                     else if (selected == 3) patches[selected + 1] = "-a nohdd";
                     else if (selected == 4) patches[selected + 1] = "-a nohdmiwait";
                     else if (selected == 5) patches[selected + 1] = "-a nolan";
+                    else if (selected == 6) patches[selected + 1] = "-a hddbootanim";
+                    else if (selected == 7) patches[selected + 1] = "-a custom";
                 }
                 else
                 {
@@ -940,17 +954,17 @@ namespace JRunner.Panels
 
         private void updateWB()
         {
-            if (chkWB.Checked) patches[7] = "-r WB";
-            else if (chkWB4G.Checked) patches[7] = "-r WB4G";
-            else patches[7] = "";
+            if (chkWB.Checked) patches[WbPatchIndex] = "-r WB";
+            else if (chkWB4G.Checked) patches[WbPatchIndex] = "-r WB4G";
+            else patches[WbPatchIndex] = "";
 
             updateCommand();
         }
 
         private void updateElpis()
         {
-            if (chkElpis.Checked) patches[8] = "-r ELPIS";
-            else patches[8] = "";
+            if (chkElpis.Checked) patches[ElpisPatchIndex] = "-r ELPIS";
+            else patches[ElpisPatchIndex] = "";
 
             updateCommand();
         }
@@ -1722,7 +1736,7 @@ namespace JRunner.Panels
         {
             if (erase)
             {
-                patches[7] = "";
+                patches[WbPatchIndex] = "";
                 return;
             }
             if (wait) Thread.Sleep(100);
@@ -1795,8 +1809,8 @@ namespace JRunner.Panels
             if (comboCB.Items.Count > 0)
             {
                 CB c = (CB)comboCB.SelectedItem;
-                if (c.Patch) patches[7] = "-r " + c.Version;
-                else patches[7] = "";
+                if (c.Patch) patches[WbPatchIndex] = "-r " + c.Version;
+                else patches[WbPatchIndex] = "";
                 updateCommand();
             }
         }
