@@ -2,7 +2,6 @@ name: Bug report
 description: Create a report to help us improve
 title: "Bug: <title>"
 labels: bug
-assignees: Octal450
 body:
   - type: textarea
     attributes:
@@ -57,8 +56,27 @@ body:
 
   - type: textarea
     attributes:
+      label: Session log
+      description: |
+        Paste the full J-Runner log from the session where the problem happened.
+        If the log does not show any information about your issue, enable debug mode (Ctrl + Alt + F2), reproduce the problem, then paste the new log.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
       label: Additional context
       description: |
         Add any other context about the problem here.
     validations:
       required: false
+
+  - type: checkboxes
+    attributes:
+      label: AI assistance
+      description: |
+        Check this box if an AI agent (such as ChatGPT, Claude or Copilot) helped you open this issue.
+      options:
+        - label: This issue was opened with the assistance of an AI agent
+          required: false

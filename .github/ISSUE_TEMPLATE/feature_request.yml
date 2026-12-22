@@ -1,7 +1,6 @@
 name: Feature request
 description: Suggest an idea for this project
 title: "Feature Request: <title>"
-assignees: Octal450
 body:
   - type: textarea
     attributes:
@@ -26,3 +25,12 @@ body:
         Add any other context or screenshots about the feature request here.
     validations:
       required: false
+
+  - type: checkboxes
+    attributes:
+      label: AI assistance
+      description: |
+        Check this box if an AI agent (such as ChatGPT, Claude or Copilot) helped you open this issue.
+      options:
+        - label: This issue was opened with the assistance of an AI agent
+          required: false
