@@ -55,7 +55,7 @@ namespace JRunner
             /// Paths
             ///
             string pathforit = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-            string xellfile = Path.Combine(pathforit, @"xeBuild\data\xell-gggggg.bin");
+            string xellfile = Path.Combine(pathforit, @"xeBuild\data\xell.bin");
             string cdfile = Path.Combine(pathforit, @"common\cdxell\CD");
 
             long size = 0;
@@ -67,7 +67,7 @@ namespace JRunner
             // xell file
             {
                 byte[] data = Oper.openfile(xellfile, ref size, 1 * 1024 * 1024);
-                if (variables.debugMode) Console.WriteLine("Found XeLL binary, must be linked to {0}", CODE_BASE);
+                if (variables.debugMode) Console.WriteLine("Found XeLL binary, must be linked to {0} or must be universxell", CODE_BASE);
                 dt.Xell = Oper.padto(data, 0x00, 256 * 1024);
             }
         }

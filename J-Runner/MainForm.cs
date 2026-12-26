@@ -2204,9 +2204,7 @@ namespace JRunner
             Oper.savefile(xell, variables.filename1);
 
             // Inject the latest version of XeLL that we bundle with J-runner
-            // XeLL-1f is required for the dual-xell ECC images, xell-2f is only
-            // needed for the single-xell xeBuild images.
-            Nand.Nand.injectXell(variables.filename1, Path.Combine(variables.rootfolder, @"xeBuild\data\xell-1f.bin"));
+            Nand.Nand.injectXell(variables.filename1, Path.Combine(variables.rootfolder, @"xeBuild\data\xell.bin"));
 
             if (variables.debugMode) Console.WriteLine("Saved Successfully");
             txtFileSource.Text = variables.filename1;
@@ -2271,7 +2269,7 @@ namespace JRunner
             Nand.Nand.injectRawKV(variables.filename1, kv);
 
             // Inject the latest version of glitch XeLL that we bundle with J-runner
-            Nand.Nand.injectXell(variables.filename1, Path.Combine(variables.rootfolder, @"xeBuild\data\xell-gggggg.bin"));
+            Nand.Nand.injectXell(variables.filename1, Path.Combine(variables.rootfolder, @"xeBuild\data\xell.bin"));
 
             Console.WriteLine("XeLL image created");
             Console.WriteLine("");

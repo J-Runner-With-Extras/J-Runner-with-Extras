@@ -3295,8 +3295,8 @@ namespace JRunner.Nand
 
         public static void injectXell(string flashFilePath, string xellFilePath)
         {
-            int[] xellOffsets = { 0x70000,    // Glitch, Glitch2, Glitch2m, DevGL: xell-gggggg
-                                  0x95060,    // JTAG: xell-2f
+            int[] xellOffsets = { 0x70000,    // Glitch, Glitch2, Glitch2m, DevGL
+                                  0x95060,    // JTAG
                                   0x100000,   // XeLL-Only Image (Main XeLL)
                                   0xC0000,    // XeLL-Only Image (Backup XeLL)
                                   0xE0000,    // Unknown, but listed in libxenon updxell function
