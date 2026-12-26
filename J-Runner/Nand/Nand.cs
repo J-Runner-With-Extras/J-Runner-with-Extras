@@ -3301,6 +3301,7 @@ namespace JRunner.Nand
                                   0xC0000,    // XeLL-Only Image (Backup XeLL)
                                   0xE0000,    // Unknown, but listed in libxenon updxell function
                                   0xB80000,   // XeLL in the flashfs of BB Jasper and BB Trinity XDKBuild images
+                                  0x73000,    // DevGL on DD1
                                   0x0 };      // Special indicator: check for XeLL after the second patch slot
 
             int blockType = 0;
