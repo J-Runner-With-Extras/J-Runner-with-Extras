@@ -1892,23 +1892,19 @@ namespace JRunner.Nand
         /// <summary>
         /// getcb_build - encrypt - decrypt
         /// </summary>
-        /// <param name="image"></param>
-        /// <returns></returns>
+        /// <param name="image">The first 64KB of the flash</param>
+        /// <param name="nand">Gets the CB versions and SMC. Set noecc first if the image has no ECC</param>
+        /// <param name="isSb">True if the first bootloader is an SB</param>
+        /// <returns>Version of the first CB</returns>
         #region bootloaders
 
-        public static int getcb_build(byte[] image)
-        {
-            bool isSb;
-            return getcb_build(image, out isSb);
-        }
-
-        public static int getcb_build(byte[] image, out bool isSb)
+        public static int getcb_build(byte[] image, PrivateN nand, out bool isSb)
         {
             isSb = false;
             if (variables.extractfiles) Oper.savefile(image, "conf.bin");
             if (variables.debugMode) Console.WriteLine("Getting CB");
             int counter;
-            if (image[0x205] == 0xFF || image[0x415] == 0xFF || image[0x200] == 0xFF)
+            if (!nand.noecc && (image[0x205] == 0xFF || image[0x415] == 0xFF || image[0x200] == 0xFF))
             {
                 byte[] res = { };
                 for (counter = 0; counter < image.Length; counter += 0x210)
@@ -1928,6 +1924,39 @@ namespace JRunner.Nand
             int id = block_id & 0xF;
             if (id == 2) block_build = Convert.ToInt32(Oper.ByteArrayToString(block_build_b), 16);
             if (variables.debugMode) Console.WriteLine("Block Build: {0}", block_build);
+
+            // Get the version of each CB. The first is CB_A and the last is CB_B.
+            int offset = block_offset_b;
+            while (offset + 0x10 <= image.Length)
+            {
+                int type = image[offset + 1] & 0xF;
+                int build = (image[offset + 2] << 8) | image[offset + 3];
+                int size = Oper.ByteArrayToInt(Oper.returnportion(image, offset + 0xC, 4));
+
+                if (type == 2 && nand.bl.CB_A == 0)
+                {
+                    nand.bl.CB_A = build;
+                }
+                else if (type == 2)
+                {
+                    nand.bl.CB_B = build;
+                }
+                else if (type == 3)
+                {
+                    nand.bl.SC = build;
+                }
+                else
+                {
+                    break;
+                }
+
+                if (size <= 0 || size > image.Length)
+                {
+                    break;
+                }
+                offset += (size + 0xF) & ~0xF;
+            }
+
             if (variables.debugMode) Console.WriteLine("Checking SMC");
             byte[] smc_len = new byte[4], smc_start = new byte[4];
             smc_len = Oper.returnportion(image, 0x78, 4);
@@ -1937,7 +1966,7 @@ namespace JRunner.Nand
             SMC = decrypt_SMC(SMC);
             variables.smcmbtype = SMC[0x100] >> 4 & 15;
             if (variables.debugMode) Console.WriteLine("SMC Type: {0}", variables.smcmbtype);
-            SMC = null;
+            nand._smc = SMC;
             return block_build;
         }
 
@@ -2723,285 +2752,178 @@ namespace JRunner.Nand
 
         public static string getConsoleName(PrivateN nand, string flashconfig = "")
         {
-            if (variables.debugMode) Console.WriteLine("Identifying Console");
-            int[] cons = identifyConsole(nand, flashconfig);
-
-            int max = -1;
-            int howmany = 0;
-            int consl = 0;
-            for (int i = 0; i < 18; i++)
-            {
-                if (max < cons[i])
-                {
-                    max = cons[i];
-                    consl = i;
-                }
-                else if (max == cons[i]) howmany++;
-            }
-
-            return variables.ctypes[consl].Text;
+            return getConsole(nand, flashconfig).Text;
         }
         public static consoles getConsole(PrivateN nand, string flashconfig = "")
         {
-            if (variables.debugMode) Console.WriteLine("Getting consoles...");
-            int[] cons = identifyConsole(nand, flashconfig);
-            // do Stuff
-            int max = -1;
-            int howmany = 0;
-            int consl = 0;
-            for (int i = 0; i < 18; i++)
-            {
-                if (max < cons[i])
-                {
-                    max = cons[i];
-                    consl = i;
-                }
-                else if (max == cons[i]) howmany++;
-            }
-            
-            return variables.ctypes[consl];
+            return variables.ctypes[identifyConsole(nand, flashconfig)];
         }
-        public static int[] identifyConsole(PrivateN nand, string flashconfig = "")
-        {
-            int[] cons = new int[18];
-            int testCB;
 
-            if (nand.bl.CB_X > 0) // Must check CB_B instead for RGH3
+        /// <summary>
+        /// Works out the console type of an image
+        /// The CB and SMC pick the motherboard, then the flash type picks the variant
+        /// </summary>
+        /// <returns>Index in to variables.ctypes, or 0 if unknown</returns>
+        public static int identifyConsole(PrivateN nand, string flashconfig = "")
+        {
+            // Get the board from the SMC
+            string smcBoard = "";
+            if (nand._smc != null && nand._smc.Length > 0x100)
             {
-                testCB = nand.bl.CB_B;
+                int smcType = nand._smc[0x100] >> 4;
+                if (smcType > 0 && smcType < variables.console_types.Length)
+                {
+                    smcBoard = variables.console_types[smcType];
+                }
+            }
+
+            // Get the board from the CB. Use CB_B for split CB images, since CB_A
+            // can come from a different board.
+            int cb = nand.bl.CB_B > 0 ? nand.bl.CB_B : nand.bl.CB_A;
+            string cbBoard = "";
+
+            // SB/SC images use the same SBs on every board, so skip those
+            if (nand.bl.SC == 0)
+            {
+                foreach (ntable._nand n in ntable.Table)
+                {
+                    // The table also lists SBs, which have no CB sequence
+                    if (n.CB == cb && n.csequence != 0)
+                    {
+                        // "Xenon Elpis" is still a Xenon
+                        cbBoard = n.MotherBoard.Split(' ')[0];
+                        break;
+                    }
+                }
+            }
+
+            // Pick the motherboard
+            string board;
+            if (cbBoard == "")
+            {
+                // SB/SC image or unknown CB
+                board = smcBoard;
+            }
+            else if (smcBoard == "")
+            {
+                board = cbBoard;
+            }
+            else if (cb == 9188)
+            {
+                // The Glitch2 XeLL images use CB_B 9188 on every board
+                board = smcBoard;
+            }
+            else if (cbBoard == "Trinity" || cbBoard == "Corona" || cbBoard == "Winchester")
+            {
+                // The other slim CBs only run on their own board
+                board = cbBoard;
+            }
+            else if (smcBoard == "Xenon" || smcBoard == "Zephyr")
+            {
+                // These SMCs are only used on their own board. If the CB is from
+                // another board, it was swapped (EXT_CLK, Zeus/Kronos).
+                board = smcBoard;
+            }
+            else if (smcBoard == "Falcon" && cbBoard == "Jasper")
+            {
+                // Falcon with a Jasper CB (Zeus/Kronos)
+                board = "Falcon";
             }
             else
             {
-                testCB = nand.bl.CB_A;
+                // Falcon and Jasper SMCs are also used on other boards (JTAG, RGH3,
+                // SMC+), so trust the CB
+                board = cbBoard;
             }
 
-            // CB check
-            if (testCB >= 9188 && testCB <= 9250)
+            if (variables.debugMode)
             {
-                cons[1] += 3;
-                cons[12] += 3;
-            }
-            else if (testCB >= 16000)
-            {
-                if (nand.noecc) cons[16] += 3;
-                else
-                {
-                    cons[15] += 3;
-                    cons[17] += 3;
-                }
-            }
-            else if (testCB >= 13121 && testCB <= 13200)
-            {
-                if (nand.noecc) cons[11] += 3;
-                else
-                {
-                    cons[9] += 3;
-                    cons[10] += 3;
-                }
-            }
-            else if (testCB >= 6712 && testCB <= 6780)
-            {
-                cons[4] += 3;
-                cons[5] += 3;
-                cons[6] += 3;
-            }
-            else if (testCB >= 4558 && testCB <= 4590)
-            {
-                cons[3] += 3;
-                cons[13] += 3;
-            }
-            else if ((testCB >= 1888 && testCB <= 1960) || (testCB >= 7373 && testCB <= 7378) || testCB == 8192)
-            {
-                cons[7] += 3;
-                cons[8] += 3;
-            }
-            else if (testCB >= 5761 && testCB <= 5780)
-            {
-                if (nand.bl.CB_B >= 7373 && nand.bl.CB_B <= 7378)
-                {
-                    cons[7] += 3;
-                    cons[8] += 3;
-                }
-                else
-                {
-                    cons[2] += 3;
-                    cons[14] += 3;
-                }
+                Console.WriteLine("Identifying Console: CB {0} ({1}), SMC ({2}) -> {3}", cb, cbBoard, smcBoard, board);
             }
 
-            // smc check
-            int smctype = 0;
-            if(nand._smc != null) smctype = nand._smc[0x100] >> 4 & 15;
-
-            if (smctype < variables.console_types.Length && smctype >= 0)
-            {
-                if (smctype == 1) // Xenon SMC doesn't work on any other consoles, so we need higher bias here for Xenon's with Falcon flash
-                {
-                    cons[7] += 5;
-                    cons[8] += 5;
-                }
-                else if (smctype == 2)
-                {
-                    cons[3] += 2;
-                    cons[13] += 2;
-                }
-                else if (smctype == 3)
-                {
-                    cons[2] += 2;
-                    cons[14] += 2;
-                }
-                else if (smctype == 4)
-                {
-                    cons[4] += 2;
-                    cons[5] += 2;
-                    cons[6] += 2;
-                }
-                else if (smctype == 5)
-                {
-                    cons[1] += 2;
-                    cons[12] += 2;
-                }
-                else if (smctype == 6)
-                {
-                    cons[9] += 2;
-                    cons[10] += 2;
-                    cons[11] += 2;
-                }
-                else if (smctype == 7)
-                {
-                    cons[15] += 2;
-                    cons[16] += 2;
-                    cons[17] += 2;
-                }
-            }
-
-            // Flash config check
-            if (!string.IsNullOrWhiteSpace(flashconfig))
-            {
-                SfcxConfig config;
-                if (!SfcxConfig.TryParse(flashconfig, out config)) config = SfcxConfig.Decode(0);
-                if (config.ControllerType == SfcxControllerType.Psb && config.IsBigBlock)
-                {
-                    cons[6]++;
-                    cons[12]++;
-                }
-                else if (config.ControllerType == SfcxControllerType.Ksb && config.IsBigBlock)
-                {
-                    cons[9]++;
-                    cons[17]++;
-                }
-                else if (config.IsEmmc)
-                {
-                    cons[11]++;
-                    cons[16]++;
-                }
-                else if (config.ControllerType == SfcxControllerType.Xsb && config.TotalSizeMb != 64)
-                {
-                    cons[2]++;
-                    cons[3]++;
-                    cons[5]++;
-                    cons[8]++;
-                }
-                else if (config.ControllerType == SfcxControllerType.Xsb && config.TotalSizeMb == 64)
-                {
-                    cons[7]++;
-                    cons[13]++;
-                    cons[14]++;
-                }
-                else if (config.ControllerType == SfcxControllerType.Psb)
-                {
-                    cons[1]++;
-                    cons[4]++;
-                }
-                else if (config.ControllerType == SfcxControllerType.Ksb)
-                {
-                    cons[10]++;
-                    cons[15]++;
-                }
-            }
-
-            // File length
+            // Get the flash type from the image
+            long length = 0;
+            int layout = -1;
             if (File.Exists(nand._filename))
             {
-                FileInfo fl = new FileInfo(nand._filename);
-                long length = fl.Length;
+                length = new FileInfo(nand._filename).Length;
 
-                if (length == 17301504)
+                if (!nand.noecc)
                 {
-                    cons[1]++;
-                    cons[2]++;
-                    cons[3]++;
-                    cons[4]++;
-                    cons[5]++;
-                    cons[8]++;
-                    cons[10]++;
-                    cons[15]++;
-                }
-                else if (length == 69206016 || length == 276824064 || length == 553648128 || length == 1107296256)
-                {
-                    cons[6] += 2;
-                    cons[7] += 2;
-                    cons[9] += 2;
-                    cons[12] += 2;
-                    cons[13] += 2;
-                    cons[14] += 2;
-                    cons[17] += 2;
-                }
-                else
-                {
-                    cons[11]++;
-                    cons[16]++;
+                    //IMAGE_LAYOUT_0: XSB
+                    //IMAGE_LAYOUT_1: PSB/KSB 16MB
+                    //IMAGE_LAYOUT_2: PSB/KSB 256/512/1024MB
+                    // Check a few pages in case some of them are blank or bad
+                    List<int> layouts = new List<int>();
+                    byte[] file = BadBlock.find_bad_blocks_X(nand._filename, 50);
+                    layouts.Add(identifylayout(Oper.returnportion(ref file, 0x14C00, 0x10)));
+                    layouts.Add(identifylayout(Oper.returnportion(ref file, 0x41F0, 0x10)));
+                    layouts.Add(identifylayout(Oper.returnportion(ref file, 0x83F0, 0x10)));
+                    layouts.Add(identifylayout(Oper.returnportion(ref file, 0xC800, 0x10)));
+                    layouts.Add(identifylayout(Oper.returnportion(ref file, 0xE2D0, 0x10)));
+                    layout = (int)layouts.Median();
                 }
             }
 
-            // Spare data check
-            if (nand.noecc)
+            bool is64MB = length >= 0x4000000;
+            bool xsb = layout == 0;
+            bool bigBlock = layout == 2;
+
+            // XeLL images and partial dumps are too small to show the flash type
+            if (length < 0x1000000)
             {
-                cons[11]++;
-                cons[16]++;
+                // The XeLL images use the XSB layout on every board
+                xsb = false;
+
+                // Use the flash config from the console if we have it
+                SfcxConfig config;
+                if (SfcxConfig.TryParse(flashconfig, out config) && config.IsSupported)
+                {
+                    is64MB = config.TotalSizeMb == 64;
+                    xsb = config.Layout == 0;
+                    bigBlock = config.IsBigBlock;
+                }
             }
-            else
+
+            // Pick the variant of the board
+            switch (board)
             {
-                //IMAGE_LAYOUT_0: XSB
-                //IMAGE_LAYOUT_1: PSB/KSB 16MB
-                //IMAGE_LAYOUT_2: PSB/KSB 256/512/1024MB
-                int layout = -1;
-                List<int> layouts = new List<int>();
-                byte[] file = BadBlock.find_bad_blocks_X(nand._filename, 50);
-                layouts.Add(identifylayout(Oper.returnportion(ref file, 0x14C00, 0x10)));
-                layouts.Add(identifylayout(Oper.returnportion(ref file, 0x41F0, 0x10)));
-                layouts.Add(identifylayout(Oper.returnportion(ref file, 0x83F0, 0x10)));
-                layouts.Add(identifylayout(Oper.returnportion(ref file, 0xC800, 0x10)));
-                layouts.Add(identifylayout(Oper.returnportion(ref file, 0xE2D0, 0x10)));
-                layout = (int)layouts.Median();
+                case "Xenon":
+                    return is64MB ? 7 : 8;
 
-                if (layout == 0)
-                {
-                    cons[2]++;
-                    cons[3]++;
-                    cons[5]++;
-                    cons[7]++;
-                    cons[8]++;
-                    cons[13]++;
-                    cons[14]++;
-                }
-                else if (layout == 1)
-                {
-                    cons[1]++;
-                    cons[4]++;
-                    cons[10]++;
-                    cons[15]++;
-                }
-                else if (layout == 2)
-                {
-                    cons[6]++;
-                    cons[9]++;
-                    cons[12]++;
-                    cons[17]++;
-                }
+                case "Zephyr":
+                    return is64MB ? 13 : 3;
+
+                case "Falcon":
+                    return is64MB ? 14 : 2;
+
+                case "Jasper":
+                    if (bigBlock)
+                    {
+                        return 6;
+                    }
+                    return xsb ? 5 : 4;
+
+                case "Trinity":
+                    return bigBlock ? 12 : 1;
+
+                case "Corona":
+                    if (nand.noecc)
+                    {
+                        return 11;
+                    }
+                    return bigBlock ? 9 : 10;
+
+                case "Winchester":
+                    if (nand.noecc)
+                    {
+                        return 16;
+                    }
+                    return bigBlock ? 17 : 15;
+
+                default:
+                    return 0;
             }
-
-            return cons;
         }
 
         public static byte[] CalculateSMCHash(byte[] SMCen)

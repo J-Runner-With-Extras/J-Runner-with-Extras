@@ -1071,155 +1071,22 @@ namespace JRunner
         {
             if (variables.debugMode) Console.WriteLine("\nGetting cb {0}", flashconfig);
             SfcxConfig config;
-            if (!SfcxConfig.TryParse(flashconfig, out config)) config = SfcxConfig.Decode(0);
+            bool isEmmc = SfcxConfig.TryParse(flashconfig, out config) && config.IsEmmc;
             try
             {
                 if (variables.conf != null)
                 {
                     bool isSb;
-                    int temp = Nand.Nand.getcb_build(variables.conf, out isSb);
-                    if (!isSb && temp >= 16000)
-                    {
-                        if (config.IsEmmc)
-                        {
-                            variables.ctype = variables.ctypes[16];
-                            xPanel.setMBname(variables.ctype.Text);
-                        }
-                        else if (config.ControllerType == SfcxControllerType.Ksb && config.IsBigBlock)
-                        {
-                            variables.ctype = variables.ctypes[17];
-                            xPanel.setMBname(variables.ctype.Text);
-                        }
-                        else if (config.ControllerType == SfcxControllerType.Ksb)
-                        {
-                            variables.ctype = variables.ctypes[15];
-                            xPanel.setMBname(variables.ctype.Text);
-                        }
-                    }
-                    else if (isSb)
-                    {
-                        // SB build numbers vary between recoveries. The SB
-                        // magic identifies a devkit image; the decrypted SMC
-                        // motherboard type and flash geometry identify the
-                        // exact console without a version whitelist.
-                        int consoleIndex = -1;
-                        switch (variables.smcmbtype)
-                        {
-                            case 1: // Xenon
-                                consoleIndex = config.TotalSizeMb == 64 ? 7 : 8;
-                                break;
-                            case 2: // Zephyr
-                                consoleIndex = config.TotalSizeMb == 64 ? 13 : 3;
-                                break;
-                            case 3: // Falcon
-                                consoleIndex = config.TotalSizeMb == 64 ? 14 : 2;
-                                break;
-                            case 4: // Jasper
-                                if (config.ControllerType == SfcxControllerType.Psb && config.IsBigBlock) consoleIndex = 6;
-                                else if (config.ControllerType == SfcxControllerType.Xsb) consoleIndex = 5;
-                                else consoleIndex = 4;
-                                break;
-                            case 5: // Trinity
-                                consoleIndex = config.IsBigBlock ? 12 : 1;
-                                break;
-                            case 6: // Corona
-                                if (config.IsEmmc) consoleIndex = 11;
-                                else consoleIndex = config.IsBigBlock ? 9 : 10;
-                                break;
-                            case 7: // Winchester
-                                if (config.IsEmmc) consoleIndex = 16;
-                                else consoleIndex = config.IsBigBlock ? 17 : 15;
-                                break;
-                        }
+                    Nand.PrivateN header = new Nand.PrivateN();
+                    header.noecc = isEmmc;
+                    int temp = Nand.Nand.getcb_build(variables.conf, header, out isSb);
 
-                        if (consoleIndex >= 0)
-                        {
-                            variables.ctype = variables.ctypes[consoleIndex];
-                            xPanel.setMBname(variables.ctype.Text);
-                        }
-                    }
-                    else if (temp >= 9188 && temp <= 9250)
+                    // Keep the current console type if this one is unknown
+                    consoles console = Nand.Nand.getConsole(header, flashconfig);
+                    if (console.ID != -1)
                     {
-                        if (config.ControllerType == SfcxControllerType.Psb && !config.IsBigBlock)
-                        {
-                            variables.ctype = variables.ctypes[1];
-                            xPanel.setMBname(variables.ctype.Text);
-                        }
-                        else if (config.ControllerType == SfcxControllerType.Psb && config.IsBigBlock)
-                        {
-                            variables.ctype = variables.ctypes[12];
-                            xPanel.setMBname(variables.ctype.Text);
-                        }
-                    }
-                    else if (temp >= 4558 && temp <= 4580)
-                    {
-                        if (config.ControllerType == SfcxControllerType.Xsb && config.TotalSizeMb == 64)
-                        {
-                            variables.ctype = variables.ctypes[13];
-                            xPanel.setMBname(variables.ctype.Text);
-                        }
-                        else if (config.ControllerType == SfcxControllerType.Xsb)
-                        {
-                            variables.ctype = variables.ctypes[3];
-                            xPanel.setMBname(variables.ctype.Text);
-                        }
-                    }
-                    else if (temp >= 6712 && temp <= 6780)
-                    {
-                        if (config.ControllerType == SfcxControllerType.Xsb)
-                        {
-                            variables.ctype = variables.ctypes[5];
-                            xPanel.setMBname(variables.ctype.Text);
-                        }
-                        else if (config.ControllerType == SfcxControllerType.Psb && !config.IsBigBlock)
-                        {
-                            variables.ctype = variables.ctypes[4];
-                            xPanel.setMBname(variables.ctype.Text);
-                        }
-                        else if (config.ControllerType == SfcxControllerType.Psb && config.IsBigBlock)
-                        {
-                            variables.ctype = variables.ctypes[6];
-                            xPanel.setMBname(variables.ctype.Text);
-                        }
-                    }
-                    else if (temp >= 13121 && temp <= 13200)
-                    {
-                        if (config.ControllerType == SfcxControllerType.Ksb && !config.IsBigBlock)
-                        {
-                            variables.ctype = variables.ctypes[10];
-                            xPanel.setMBname(variables.ctype.Text);
-                        }
-                        else if (config.ControllerType == SfcxControllerType.Ksb && config.IsBigBlock)
-                        {
-                            variables.ctype = variables.ctypes[9];
-                            xPanel.setMBname(variables.ctype.Text);
-                        }
-                    }
-                    else if ((temp >= 1888 && temp <= 1960) || (temp >= 7373 && temp <= 7378) || temp == 8192)
-                    {
-                        if (config.ControllerType == SfcxControllerType.Xsb && config.TotalSizeMb == 64)
-                        {
-                            variables.ctype = variables.ctypes[7];
-                            xPanel.setMBname(variables.ctype.Text);
-                        }
-                        else if (config.ControllerType == SfcxControllerType.Xsb)
-                        {
-                            variables.ctype = variables.ctypes[8];
-                            xPanel.setMBname(variables.ctype.Text);
-                        }
-                    }
-                    else if (temp >= 5761 && temp <= 5780)
-                    {
-                        if (config.ControllerType == SfcxControllerType.Xsb && config.TotalSizeMb == 64)
-                        {
-                            variables.ctype = variables.ctypes[14];
-                            xPanel.setMBname(variables.ctype.Text);
-                        }
-                        else if (config.ControllerType == SfcxControllerType.Xsb)
-                        {
-                            variables.ctype = variables.ctypes[2];
-                            xPanel.setMBname(variables.ctype.Text);
-                        }
+                        variables.ctype = console;
+                        xPanel.setMBname(variables.ctype.Text);
                     }
                     Console.WriteLine("{0} Version: {1}", isSb ? "SB" : "CB", temp);
                 }
